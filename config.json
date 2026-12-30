@@ -1,26 +1,492 @@
 {
-  "inbounds": [
-    {
-      "tag": "socks-in",
-      "port": 10808,
-      "protocol": "socks",
-      "sniffing": {
-        "enabled": true,
-        "destOverride": ["http", "tls"],
-        "routeOnly": false
+  "log": {
+    "loglevel": "info"
+  },
+  "dns": {
+    "hosts": {
+      "dns.google": [
+        "8.8.8.8",
+        "8.8.4.4",
+        "2001:4860:4860::8888",
+        "2001:4860:4860::8844"
+      ],
+      "dns.alidns.com": [
+        "223.5.5.5",
+        "223.6.6.6",
+        "2400:3200::1",
+        "2400:3200:baba::1"
+      ],
+      "one.one.one.one": [
+        "1.1.1.1",
+        "1.0.0.1",
+        "2606:4700:4700::1111",
+        "2606:4700:4700::1001"
+      ],
+      "1dot1dot1dot1.cloudflare-dns.com": [
+        "1.1.1.1",
+        "1.0.0.1",
+        "2606:4700:4700::1111",
+        "2606:4700:4700::1001"
+      ],
+      "cloudflare-dns.com": [
+        "104.16.249.249",
+        "104.16.248.249",
+        "2606:4700::6810:f8f9",
+        "2606:4700::6810:f9f9"
+      ],
+      "dns.cloudflare.com": [
+        "162.159.61.8",
+        "172.64.41.8",
+        "2a06:98c1:52::8",
+        "2803:f800:53::8"
+      ],
+      "dot.pub": [
+        "1.12.12.12",
+        "120.53.53.53"
+      ],
+      "doh.pub": [
+        "1.12.12.12",
+        "120.53.53.53"
+      ],
+      "dns.quad9.net": [
+        "9.9.9.9",
+        "149.112.112.112",
+        "2620:fe::fe",
+        "2620:fe::9"
+      ],
+      "dns.yandex.net": [
+        "77.88.8.8",
+        "77.88.8.1",
+        "2a02:6b8::feed:0ff",
+        "2a02:6b8:0:1::feed:0ff"
+      ],
+      "dns.sb": [
+        "45.11.45.11",
+        "185.222.222.222",
+        "2a09::",
+        "2a11::"
+      ],
+      "dns.umbrella.com": [
+        "208.67.220.220",
+        "208.67.222.222",
+        "2620:119:35::35",
+        "2620:119:53::53"
+      ],
+      "dns.sse.cisco.com": [
+        "208.67.220.220",
+        "208.67.222.222",
+        "2620:119:35::35",
+        "2620:119:53::53"
+      ],
+      "engage.cloudflareclient.com": [
+        "162.159.192.1",
+        "2606:4700:d0::a29f:c001"
+      ]
+    },
+    "useSystemHosts": true,
+    "servers": [
+      {
+        "address": "fakedns",
+        "domains": [
+          "domain:ir",
+          "geosite:private",
+          "geosite:category-ir"
+        ]
       },
-      "settings": {"udp": true}
-    }   
-  ],
-
-  "outbounds": [
+      {
+        "address": "localhost",
+        "domains": [
+          "domain:ir"
+        ],
+        "skipFallback": true,
+        "finalQuery": true,
+        "tag": "direct-dns"
+      },
+      {
+        "address": "localhost",
+        "domains": [
+          "geosite:private",
+          "geosite:category-ir"
+        ],
+        "skipFallback": true,
+        "finalQuery": true,
+        "tag": "direct-dns"
+      },
+      "https://8.8.8.8/dns-query"
+    ],
+    "disableFallbackIfMatch": true,
+    "tag": "dns-module"
+  },
+  "fakedns": [
     {
-       "protocol": "freedom",
-       "tag": "direct"
+      "ipPool": "198.18.0.0/15",
+      "poolSize": 65535
+    },
+    {
+      "ipPool": "2001:2::/48",
+      "poolSize": 65535
     }
   ],
-  
+  "inbounds": [
+    {
+      "tag": "socks",
+      "port": 10808,
+      "listen": "0.0.0.0",
+      "protocol": "mixed",
+      "sniffing": {
+        "enabled": true,
+        "destOverride": [
+          "tls",
+          "quic",
+          "http",
+          "fakedns"
+        ],
+        "routeOnly": false
+      },
+      "settings": {
+        "auth": "noauth",
+        "udp": true,
+        "allowTransparent": false
+      }
+    },
+    {
+      "tag": "tun",
+      "protocol": "tun",
+      "sniffing": {
+        "enabled": true,
+        "destOverride": [
+          "tls",
+          "quic",
+          "http",
+          "fakedns"
+        ],
+        "routeOnly": false
+      },
+      "settings": {
+        "name": "xray_tun",
+        "MTU": 9000,
+        "gateway": [
+          "172.18.0.1/30",
+          "3fff::172:18:0:1/126"
+        ],
+        "autoSystemRoutingTable": [
+          "0.0.0.0/2",
+          "64.0.0.0/3",
+          "96.0.0.0/5",
+          "104.0.0.0/12",
+          "104.16.0.0/15",
+          "104.18.0.0/20",
+          "104.18.16.0/21",
+          "104.18.24.0/22",
+          "104.18.28.0/25",
+          "104.18.28.128/26",
+          "104.18.28.192/27",
+          "104.18.28.224/29",
+          "104.18.28.232/31",
+          "104.18.28.235/32",
+          "104.18.28.236/30",
+          "104.18.28.240/28",
+          "104.18.29.0/24",
+          "104.18.30.0/23",
+          "104.18.32.0/27",
+          "104.18.32.32/29",
+          "104.18.32.40/30",
+          "104.18.32.44/31",
+          "104.18.32.46/32",
+          "104.18.32.48/28",
+          "104.18.32.64/26",
+          "104.18.32.128/25",
+          "104.18.33.0/24",
+          "104.18.34.0/23",
+          "104.18.36.0/22",
+          "104.18.40.0/21",
+          "104.18.48.0/20",
+          "104.18.64.0/18",
+          "104.18.128.0/17",
+          "104.19.0.0/16",
+          "104.20.0.0/14",
+          "104.24.0.0/13",
+          "104.32.0.0/11",
+          "104.64.0.0/10",
+          "104.128.0.0/9",
+          "105.0.0.0/8",
+          "106.0.0.0/7",
+          "108.0.0.0/6",
+          "112.0.0.0/4",
+          "128.0.0.0/3",
+          "160.0.0.0/5",
+          "168.0.0.0/6",
+          "172.0.0.0/8",
+          "173.0.0.0/9",
+          "173.128.0.0/10",
+          "173.192.0.0/15",
+          "173.194.0.0/20",
+          "173.194.16.0/21",
+          "173.194.24.0/22",
+          "173.194.28.0/23",
+          "173.194.30.0/24",
+          "173.194.31.0/25",
+          "173.194.31.128/30",
+          "173.194.31.133/32",
+          "173.194.31.134/31",
+          "173.194.31.136/29",
+          "173.194.31.144/28",
+          "173.194.31.160/27",
+          "173.194.31.192/26",
+          "173.194.32.0/19",
+          "173.194.64.0/18",
+          "173.194.128.0/17",
+          "173.195.0.0/16",
+          "173.196.0.0/14",
+          "173.200.0.0/13",
+          "173.208.0.0/12",
+          "173.224.0.0/11",
+          "174.0.0.0/7",
+          "176.0.0.0/5",
+          "184.0.0.0/6",
+          "188.0.0.0/10",
+          "188.64.0.0/11",
+          "188.96.0.0/12",
+          "188.112.0.0/15",
+          "188.114.0.0/18",
+          "188.114.64.0/19",
+          "188.114.96.0/23",
+          "188.114.98.0/24",
+          "188.114.99.1/32",
+          "188.114.99.2/31",
+          "188.114.99.4/30",
+          "188.114.99.8/29",
+          "188.114.99.16/28",
+          "188.114.99.32/27",
+          "188.114.99.64/26",
+          "188.114.99.128/25",
+          "188.114.100.0/22",
+          "188.114.104.0/21",
+          "188.114.112.0/20",
+          "188.114.128.0/17",
+          "188.115.0.0/16",
+          "188.116.0.0/14",
+          "188.120.0.0/13",
+          "188.128.0.0/9",
+          "189.0.0.0/8",
+          "190.0.0.0/7",
+          "192.0.0.0/2",
+          "::/0"
+        ],
+        "autoOutboundsInterface": "auto",
+        "dns": [
+          "8.8.8.8",
+          "8.8.4.4"
+        ],
+        "autoSystemWfpBlockLeak": [
+          "dns",
+          "misconfigtun"
+        ]
+      }
+    }
+  ],
+  "outbounds": [
+    {
+      "tag": "proxy",
+      "protocol": "vless",
+      "settings": {
+        "address": "188.114.99.0",
+        "port": 443,
+        "email": "t@t.tt",
+        "id": "11111111-1111-1111-1111-111111111111",
+        "encryption": "none"
+      },
+      "streamSettings": {
+        "network": "xhttp",
+        "security": "tls",
+        "tlsSettings": {
+          "serverName": "chatgpt.com",
+          "alpn": [
+            "h2",
+            "http/1.1"
+          ],
+          "fingerprint": "hellochrome_120"
+        },
+        "xhttpSettings": {
+          "path": "/",
+          "host": "chatgpt.com",
+          "mode": "stream-one"
+        },
+        "finalmask": {
+          "udp": [
+            {
+              "type": "noise",
+              "settings": {
+                "reset": "28",
+                "noise": [
+                  {
+                    "rand": "600-700",
+                    "delay": 10
+                  },
+                  {
+                    "rand": "600-700",
+                    "delay": 10
+                  },
+                  {
+                    "rand": "600-700",
+                    "delay": 10
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "tag": "direct",
+      "protocol": "freedom",
+      "streamSettings": {
+        "sockopt": {
+          "domainStrategy": "ForceIP",
+          "happyEyeballs": {
+            "tryDelayMs": 300,
+            "prioritizeIPv6": false,
+            "interleave": 2,
+            "maxConcurrentTry": 20
+          }
+        }
+      }
+    },
+    {
+      "tag": "block",
+      "protocol": "freedom",
+      "settings": {
+        "firewall": [
+          {
+            "action": "block",
+            "delay": 0,
+            "logLevel": "none"
+          }
+        ]
+      }
+    },
+    {
+      "tag": "dns",
+      "protocol": "dns",
+      "settings": {
+        "userLevel": 12
+      }
+    }
+  ],
   "routing": {
+    "domainStrategy": "AsIs",
+    "rules": [
+      {
+        "inboundTag": [
+          "direct-dns"
+        ],
+        "outboundTag": "direct"
+      },
+      {
+        "inboundTag": [
+          "dns-module"
+        ],
+        "outboundTag": "proxy"
+      },
+      {
+        "port": "135,137-139,5353",
+        "network": "udp",
+        "outboundTag": "block"
+      },
+      {
+        "outboundTag": "block",
+        "ip": [
+          "224.0.0.0/3",
+          "ff00::/8"
+        ]
+      },
+      {
+        "port": "53",
+        "outboundTag": "dns",
+        "process": [
+          "xray/",
+          "C:\\Users\\SPECTRE\\Documents\\only-run-no-data\\Patt and v2\\PattN\\PattN-windows-64\\bin\\sing_box\\sing-box.exe",
+          "C:\\Users\\SPECTRE\\Documents\\only-run-no-data\\Patt and v2\\PattN\\PattN-windows-64\\bin\\aether\\aether.exe",
+          "C:\\Users\\SPECTRE\\Documents\\only-run-no-data\\Patt and v2\\PattN\\PattN-windows-64\\bin\\aether\\psiphon-tunnel-core.exe",
+          "C:\\Users\\SPECTRE\\Documents\\only-run-no-data\\Patt and v2\\PattN\\PattN-windows-64\\bin\\aether\\lyrebird.exe",
+          "self/"
+        ]
+      },
+      {
+        "outboundTag": "direct",
+        "process": [
+          "xray/",
+          "C:\\Users\\SPECTRE\\Documents\\only-run-no-data\\Patt and v2\\PattN\\PattN-windows-64\\bin\\sing_box\\sing-box.exe",
+          "C:\\Users\\SPECTRE\\Documents\\only-run-no-data\\Patt and v2\\PattN\\PattN-windows-64\\bin\\aether\\aether.exe",
+          "C:\\Users\\SPECTRE\\Documents\\only-run-no-data\\Patt and v2\\PattN\\PattN-windows-64\\bin\\aether\\psiphon-tunnel-core.exe",
+          "C:\\Users\\SPECTRE\\Documents\\only-run-no-data\\Patt and v2\\PattN\\PattN-windows-64\\bin\\aether\\lyrebird.exe",
+          "self/"
+        ]
+      },
+      {
+        "port": "53",
+        "inboundTag": [
+          "tun",
+          "socks"
+        ],
+        "outboundTag": "dns"
+      },
+      {
+        "port": "443",
+        "network": "udp",
+        "outboundTag": "block"
+      },
+      {
+        "outboundTag": "direct",
+        "protocol": [
+          "bittorrent"
+        ]
+      },
+      {
+        "outboundTag": "block",
+        "domain": [
+          "geosite:category-ads-all"
+        ]
+      },
+      {
+        "outboundTag": "direct",
+        "ip": [
+          "geoip:private"
+        ]
+      },
+      {
+        "outboundTag": "direct",
+        "domain": [
+          "geosite:private"
+        ]
+      },
+      {
+        "outboundTag": "direct",
+        "domain": [
+          "domain:ir",
+          "geosite:category-ir"
+        ]
+      },
+      {
+        "outboundTag": "direct",
+        "ip": [
+          "geoip:ir"
+        ]
+      }
+    ]
+  },
+  "policy": {
+    "levels": {
+      "0": {
+        "uplinkOnly": 0,
+        "downlinkOnly": 0
+      },
+      "12": {
+        "connIdle": 12,
+        "uplinkOnly": 0,
+        "downlinkOnly": 0
+      }
+    }
   }
-
 }
